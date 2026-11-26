@@ -31,3 +31,51 @@
 - Update problem statement with the confirmed practical use case
 - Review the literature review marking rubric
 - Commit progress to the repo
+
+## Week 5
+- Finalise project direction and practical use case
+- Return to the Llechfan booking system as the practical case study
+- Update project documentation
+- Complete risk assessment and project milestones
+- Finalise literature review structure
+- Begin writing the literature review
+- Commit progress to the repo
+
+## Week 6
+- Continue writing the literature review
+- Critically compare existing research
+- Identify research gaps
+- Begin writing the project specification
+- Begin to establish evaluation criteria
+- Continue developing project plan
+
+## Week 7
+- Complete first draft of lit review for feedback
+- Complete initial project specification
+- Discuss feedback with supervisor
+- Review feedback
+- Research AI-assisted requirements engineering
+- Reconsider the use of AI-generated UML diagrams and ERDs
+
+## Week 8
+- Address supervisor feedback
+- Refine literature review
+- Refine project aims, objectives, and deliverables
+- Finalise proposed develoment methodology and evaluation criteria
+- Complete Gantt chart and project timeline
+- Check references and statistics
+
+## Week 9
+- Final proofreading of literature review
+- Complete AI-use documentation
+- Final submission checks
+- Submit literature review
+
+## Week 10
+- Meeting with supervisor to discuss requirements
+- Document initial stakeholder permissions and functionality
+- Create initial booking lifecycle
+- Begin defining core booking system
+- Create goals to complete before next term
+- Update README, weekly plan and meeting notes
+- Commit progress to repo
