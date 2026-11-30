@@ -1,0 +1,68 @@
+# Student C — Operations Service
+# Keep the service names, volume name and host ports as they are, and don't add
+# container_name or custom networks: your supervisor will run this file alongside
+# the other two services without changing it.
+name: volaccom-c
+
+x-c-php: &c-php
+  build:
+    context: .
+    dockerfile: docker/php/Dockerfile        # PHP 8.4-FPM + ODBC 18 + sqlsrv/pdo_sqlsrv (as TRAInS)
+  image: volaccom/c-app:dev
+  platform: linux/amd64
+  working_dir: /var/www/html
+  volumes:
+    - ./:/var/www/html                       # Laravel reads ./.env, including the DB_ settings
+    - ${CONTRACTS_PATH:-../volaccom-contracts}:/contracts:ro
+  environment:                               # fixed for every student; not set in .env
+    SESSION_COOKIE: c_session
+    VOLUNTEER_SERVICE_URL: http://a-web
+    ALLOCATION_SERVICE_URL: http://b-web
+    OPERATIONS_SERVICE_URL: http://c-web
+  depends_on:
+    c-db:
+      condition: service_healthy
+      required: false                        # skipped when .env points at a remote database
+
+services:
+  c-db:                                    # local SQL Server; only runs with COMPOSE_PROFILES=local-db
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    profiles: [local-db]
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "14333:1433"
+    volumes:
+      - c-db-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  c-app:                                   # PHP-FPM
+    <<: *c-php
+    restart: unless-stopped
+
+  c-scheduler:                             # sends queued events (outbox) and runs timed jobs
+    <<: *c-php
+    command: ["php", "artisan", "schedule:work"]
+    restart: unless-stopped
+
+  c-web:                                   # Nginx; other services call http://c-web
+    image: nginx:1.25-alpine
+    ports:
+      - "8083:80"
+    volumes:
+      - ./:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro   # fastcgi_pass c-app:9000;
+    depends_on:
+      - c-app
+    restart: unless-stopped
+
+volumes:
+  c-db-data:
